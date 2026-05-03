@@ -78,8 +78,12 @@ export default function CollectorLayout({ children }: PropsWithChildren) {
                                                 <span className="material-symbols-outlined text-xl">database</span>
                                                 My Collection
                                             </Link>
-                                            <Link href="/orders" className="flex items-center gap-3 px-4 py-3 text-slate-400 font-bold text-sm hover:text-white hover:bg-white/5 rounded-xl transition-all">
+                                            <Link href="/cart" className="flex items-center gap-3 px-4 py-3 text-slate-400 font-bold text-sm hover:text-white hover:bg-white/5 rounded-xl transition-all">
                                                 <span className="material-symbols-outlined text-xl">shopping_cart</span>
+                                                Keranjang
+                                            </Link>
+                                            <Link href="/orders" className="flex items-center gap-3 px-4 py-3 text-slate-400 font-bold text-sm hover:text-white hover:bg-white/5 rounded-xl transition-all">
+                                                <span className="material-symbols-outlined text-xl">receipt_long</span>
                                                 Order History
                                             </Link>
                                             <Link href="#" className="flex items-center gap-3 px-4 py-3 text-slate-400 font-bold text-sm hover:text-white hover:bg-white/5 rounded-xl transition-all">
@@ -137,6 +141,18 @@ export default function CollectorLayout({ children }: PropsWithChildren) {
                             >
                                 <span className="material-symbols-outlined" style={{ fontVariationSettings: isActive('/buyer/dashboard') ? "'FILL' 1" : "" }}>database</span>
                                 <span className="font-semibold text-sm">My Collection</span>
+                            </Link>
+
+                            <Link 
+                                href="/cart" 
+                                className={`px-6 py-3 transition-all duration-300 flex items-center gap-3 ${
+                                    isActive('/cart') 
+                                    ? 'bg-gradient-to-r from-[#00e5ff]/20 to-transparent text-[#00e5ff] border-l-4 border-[#00e5ff]' 
+                                    : 'text-slate-500 hover:text-slate-200 hover:bg-white/5'
+                                }`}
+                            >
+                                <span className="material-symbols-outlined" style={{ fontVariationSettings: isActive('/cart') ? "'FILL' 1" : "" }}>shopping_cart</span>
+                                <span className="font-semibold text-sm">Cart</span>
                             </Link>
 
                             <Link 
@@ -199,10 +215,16 @@ export default function CollectorLayout({ children }: PropsWithChildren) {
                     <span className="text-[10px] font-bold">Market</span>
                 </Link>
                 {user && (
-                    <Link href="/buyer/dashboard" className={`flex flex-col items-center gap-1 ${isActive('/buyer/dashboard') ? 'text-[#00e5ff]' : 'text-slate-500'}`}>
-                        <span className="material-symbols-outlined" style={{ fontVariationSettings: isActive('/buyer/dashboard') ? "'FILL' 1" : "" }}>database</span>
-                        <span className="text-[10px] font-bold">Vault</span>
-                    </Link>
+                    <>
+                        <Link href="/buyer/dashboard" className={`flex flex-col items-center gap-1 ${isActive('/buyer/dashboard') ? 'text-[#00e5ff]' : 'text-slate-500'}`}>
+                            <span className="material-symbols-outlined" style={{ fontVariationSettings: isActive('/buyer/dashboard') ? "'FILL' 1" : "" }}>database</span>
+                            <span className="text-[10px] font-bold">Vault</span>
+                        </Link>
+                        <Link href="/cart" className={`flex flex-col items-center gap-1 ${isActive('/cart') ? 'text-[#00e5ff]' : 'text-slate-500'}`}>
+                            <span className="material-symbols-outlined" style={{ fontVariationSettings: isActive('/cart') ? "'FILL' 1" : "" }}>shopping_cart</span>
+                            <span className="text-[10px] font-bold">Cart</span>
+                        </Link>
+                    </>
                 )}
                 {isAdmin ? (
                     <Link href="/admin/dashboard" className="flex flex-col items-center gap-1 text-slate-500">

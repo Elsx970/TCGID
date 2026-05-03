@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import CollectorLayout from '../../layouts/collector-layout';
 
 export default function ProductDetail({ card, similarCards }: any) {
@@ -142,7 +142,9 @@ export default function ProductDetail({ card, similarCards }: any) {
 
                     <div className="flex flex-col sm:flex-row gap-4 mb-10">
                         {card.stock > 0 ? (
-                            <button className="flex-1 py-5 md:py-6 bg-gradient-to-r from-amber-400 to-orange-500 text-black font-black rounded-full shadow-[0_10px_30px_rgba(245,158,11,0.3)] hover:scale-105 active:scale-95 transition-all text-sm uppercase tracking-widest flex items-center justify-center gap-3">
+                            <button 
+                                onClick={() => router.post('/cart', { card_id: card.id, quantity: 1 })}
+                                className="flex-1 py-5 md:py-6 bg-gradient-to-r from-amber-400 to-orange-500 text-black font-black rounded-full shadow-[0_10px_30px_rgba(245,158,11,0.3)] hover:scale-105 active:scale-95 transition-all text-sm uppercase tracking-widest flex items-center justify-center gap-3">
                                 <span className="material-symbols-outlined">shopping_cart</span>
                                 Masukkan Ke Keranjang
                             </button>
