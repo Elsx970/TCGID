@@ -7,6 +7,9 @@ use Illuminate\Http\Request;
 use Inertia\Inertia;
 use App\Models\Card;
 
+use App\Models\Order;
+use App\Models\OrderItem;
+
 class CardController extends Controller
 {
     public function dashboardIndex()
@@ -14,10 +17,15 @@ class CardController extends Controller
         $user = auth()->user();
         $cards = $user ? $user->cards()->latest()->get() : collect([]);
         $totalValue = $user ? $user->cards()->sum('price') : 0;
+        
+        $activeOrdersCount = Order::whereHas('items', function ($query) use ($user) {
+            $query->where('seller_id', $user->id);
+        })->whereNotIn('status', ['completed', 'cancelled'])->count();
 
         return Inertia::render('DashboardOverview', [
             'cards' => $cards,
             'totalValue' => $totalValue,
+            'activeOrdersCount' => $activeOrdersCount,
         ]);
     }
 
@@ -26,10 +34,15 @@ class CardController extends Controller
         $user = auth()->user();
         $cards = $user ? $user->cards()->latest()->get() : collect([]);
         $totalValue = $user ? $user->cards()->sum('price') : 0;
+        
+        $activeOrdersCount = Order::where('user_id', $user->id)
+            ->whereNotIn('status', ['completed', 'cancelled'])
+            ->count();
 
-        return Inertia::render('User/Dashboard', [
+        return Inertia::render('user/dashboard', [
             'cards' => $cards,
             'totalValue' => $totalValue,
+            'activeOrdersCount' => $activeOrdersCount,
         ]);
     }
 
@@ -38,16 +51,43 @@ class CardController extends Controller
         $user = auth()->user();
         $cards = $user ? $user->cards()->latest()->get() : collect([]);
 
-        return Inertia::render('Inventory', [
+        return Inertia::render('inventory', [
             'cards' => $cards
         ]);
     }
 
-    public function marketIndex()
+    public function marketIndex(Request $request)
     {
-        $cards = Card::latest()->get();
-        return Inertia::render('User/Marketplace', [
-            'cards' => $cards
+        $query = Card::query();
+
+        // Fitur Pencarian (Search)
+        if ($request->filled('search')) {
+            $query->where('name', 'like', '%' . $request->search . '%');
+        }
+
+        // Fitur Filter Game Type
+        if ($request->filled('game') && $request->game !== 'All') {
+            $query->where('game_type', $request->game);
+        }
+
+        // Fitur Pengurutan (Sort)
+        if ($request->filled('sort')) {
+            if ($request->sort === 'highest') {
+                $query->orderBy('price', 'desc');
+            } elseif ($request->sort === 'lowest') {
+                $query->orderBy('price', 'asc');
+            } else {
+                $query->latest(); // Terbaru
+            }
+        } else {
+            $query->latest(); // Default
+        }
+
+        $cards = $query->paginate(12)->withQueryString();
+
+        return Inertia::render('user/Marketplace', [
+            'cards' => $cards,
+            'filters' => (object) $request->only(['search', 'game', 'sort'])
         ]);
     }
 
@@ -63,7 +103,7 @@ class CardController extends Controller
             ->take(4)
             ->get();
 
-        return Inertia::render('User/ProductDetail', [
+        return Inertia::render('user/ProductDetail', [
             'card' => $card,
             'similarCards' => $similarCards,
         ]);

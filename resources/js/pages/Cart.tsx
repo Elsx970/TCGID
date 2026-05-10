@@ -1,8 +1,32 @@
-import React from 'react';
-import { Head, Link, router } from '@inertiajs/react';
+import React, { useEffect } from 'react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import CollectorLayout from '../layouts/collector-layout';
 
 export default function Cart({ cartItems = [] }: any) {
+    const { props }: any = usePage();
+    const { flash }: any = usePage().props;
+
+    useEffect(() => {
+        if (flash.snapToken) {
+            // @ts-ignore
+            window.snap.pay(flash.snapToken, {
+                onSuccess: function(result: any) {
+                    router.visit('/orders');
+                },
+                onPending: function(result: any) {
+                    router.visit('/orders');
+                },
+                onError: function(result: any) {
+                    console.error(result);
+                    router.visit('/orders');
+                },
+                onClose: function() {
+                    router.visit('/orders');
+                }
+            });
+        }
+    }, [flash.snapToken]);
+
     const handleUpdateQuantity = (id: number, currentQty: number, delta: number) => {
         const newQty = currentQty + delta;
         if (newQty < 1) {
@@ -36,6 +60,20 @@ export default function Cart({ cartItems = [] }: any) {
                     <p className="text-slate-500 text-lg">Periksa kembali kartu incaran Anda sebelum checkout.</p>
                 </div>
             </div>
+
+            {flash.error && (
+                <div className="mb-6 p-4 bg-red-500/10 border border-red-500/30 rounded-xl flex items-center gap-3">
+                    <span className="material-symbols-outlined text-red-500">error</span>
+                    <span className="text-sm font-bold text-red-400">{flash.error}</span>
+                </div>
+            )}
+
+            {flash.success && !flash.snapToken && (
+                <div className="mb-6 p-4 bg-green-500/10 border border-green-500/30 rounded-xl flex items-center gap-3">
+                    <span className="material-symbols-outlined text-green-500">check_circle</span>
+                    <span className="text-sm font-bold text-green-400">{flash.success}</span>
+                </div>
+            )}
 
             {cartItems.length > 0 ? (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -123,15 +161,37 @@ export default function Cart({ cartItems = [] }: any) {
                         </div>
 
                         <div className="border-t border-white/5 pt-6 mb-8">
-                            <div className="flex justify-between items-end">
+                            <div className="flex justify-between items-end mb-6">
                                 <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">Total Bayar</span>
                                 <span className="text-3xl font-black text-white tracking-tighter">Rp {totalPrice.toLocaleString('id-ID')}</span>
                             </div>
+
+                            {/* Alamat Shipping Info */}
+                            {!props.auth.user.address ? (
+                                <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-xl mb-6">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <span className="material-symbols-outlined text-amber-500 text-sm">warning</span>
+                                        <span className="text-[10px] font-black text-amber-500 uppercase tracking-widest">Alamat Belum Diatur</span>
+                                    </div>
+                                    <p className="text-[11px] text-amber-500/80 font-bold mb-3 leading-snug">Silakan isi alamat pengiriman Anda terlebih dahulu untuk melanjutkan checkout.</p>
+                                    <Link href="/account/address" className="block text-center py-2 bg-amber-500 text-black text-[10px] font-black uppercase tracking-widest rounded-lg hover:brightness-110 transition-all">Set Alamat Sekarang</Link>
+                                </div>
+                            ) : (
+                                <div className="p-4 bg-white/5 border border-white/10 rounded-xl mb-6">
+                                    <div className="flex items-center gap-2 mb-2">
+                                        <span className="material-symbols-outlined text-[#00e5ff] text-sm">location_on</span>
+                                        <span className="text-[10px] font-black text-white uppercase tracking-widest">Kirim Ke</span>
+                                    </div>
+                                    <p className="text-[11px] text-slate-400 font-medium line-clamp-2 leading-relaxed mb-3">{props.auth.user.address}</p>
+                                    <Link href="/account/address" className="text-[10px] text-[#00e5ff] font-bold uppercase tracking-widest hover:underline">Ubah Alamat</Link>
+                                </div>
+                            )}
                         </div>
 
                         <button 
                             onClick={handleCheckout}
-                            className="w-full py-4 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-[#0c141b] rounded-xl font-black uppercase tracking-widest transition-all active:scale-95 flex items-center justify-center gap-2 shadow-[0_10px_30px_rgba(245,158,11,0.2)]"
+                            disabled={!props.auth.user.address}
+                            className="w-full py-4 bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-[#0c141b] rounded-xl font-black uppercase tracking-widest transition-all active:scale-95 flex items-center justify-center gap-2 shadow-[0_10px_30px_rgba(245,158,11,0.2)] disabled:grayscale disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             <span className="material-symbols-outlined">payments</span>
                             Checkout Pembayaran

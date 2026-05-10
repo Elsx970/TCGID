@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
+import { toast } from 'sonner';
 import CollectorLayout from '../../layouts/collector-layout';
 
 export default function ProductDetail({ card, similarCards }: any) {
@@ -154,7 +155,9 @@ export default function ProductDetail({ card, similarCards }: any) {
                                 Habis Terjual
                             </button>
                         )}
-                        <button className="w-full sm:w-20 h-16 sm:h-auto bg-white/[0.02] border border-white/10 rounded-full text-slate-400 flex items-center justify-center hover:bg-white/10 hover:text-red-400 hover:border-red-400/50 transition-all active:scale-95 group">
+                        <button 
+                            onClick={() => toast.info('Fitur Wishlist akan segera hadir!')}
+                            className="w-full sm:w-20 h-16 sm:h-auto bg-white/[0.02] border border-white/10 rounded-full text-slate-400 flex items-center justify-center hover:bg-white/10 hover:text-red-400 hover:border-red-400/50 transition-all active:scale-95 group">
                             <span className="material-symbols-outlined group-hover:scale-125 transition-transform">favorite</span>
                         </button>
                     </div>

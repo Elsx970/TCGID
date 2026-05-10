@@ -2,7 +2,7 @@ import React from 'react';
 import CollectorLayout from '../../layouts/collector-layout';
 import { Head, Link, usePage } from '@inertiajs/react';
 
-export default function DashboardOverview({ cards, totalValue }: any) {
+export default function DashboardOverview({ cards, totalValue, activeOrdersCount }: any) {
     const cardCount = cards?.length ?? 0;
 
     return (
@@ -25,16 +25,16 @@ export default function DashboardOverview({ cards, totalValue }: any) {
                     </div>
                     <div className="bg-[#1a2228] p-6 rounded-xl relative overflow-hidden group border border-white/5">
                         <p className="text-xs font-semibold text-slate-500 mb-2 uppercase tracking-widest">Estimasi Nilai</p>
-                        <h3 className="text-2xl font-black text-white">Rp {Number(totalValue ?? 0).toLocaleString('id-ID')}</h3>
+                        <h3 className="text-2xl font-black text-[#00e5ff] italic font-serif">Rp {Number(totalValue ?? 0).toLocaleString('id-ID')}</h3>
                         <div className="flex items-center gap-2 mt-4">
                             <span className="text-[10px] px-2 py-0.5 bg-green-500/10 text-green-400 rounded-full font-bold">Market Price</span>
                         </div>
                     </div>
-                    <div className="bg-[#1a2228] p-6 rounded-xl relative overflow-hidden group border border-white/5">
-                        <p className="text-xs font-semibold text-slate-500 mb-2 uppercase tracking-widest">Pesanan Baru</p>
-                        <h3 className="text-2xl font-black text-white">0</h3>
+                    <div className="bg-[#1a2228] p-6 rounded-xl relative overflow-hidden group border border-white/5 border-l-4 border-amber-500/50">
+                        <p className="text-xs font-semibold text-slate-500 mb-2 uppercase tracking-widest">Pesanan Aktif</p>
+                        <h3 className="text-2xl font-black text-amber-500">{activeOrdersCount ?? 0}</h3>
                         <div className="flex items-center gap-2 mt-4">
-                            <span className="text-[10px] text-slate-500 font-bold uppercase tracking-tighter">Dalam Pengiriman</span>
+                            <Link href="/orders" className="text-[10px] text-amber-500 font-bold uppercase tracking-widest hover:underline">Pantau Pesanan &rarr;</Link>
                         </div>
                     </div>
                 </div>

@@ -20,10 +20,19 @@
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
 
         @viteReactRefresh
-        @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
+        @vite(['resources/css/app.css', 'resources/js/app.tsx'])
         <x-inertia::head>
             <title>{{ config('app.name', 'Laravel') }}</title>
         </x-inertia::head>
+        @if(config('services.midtrans.is_production'))
+        <script type="text/javascript"
+                src="https://app.midtrans.com/snap/snap.js"
+                data-client-key="{{ config('services.midtrans.client_key') }}"></script>
+        @else
+        <script type="text/javascript"
+                src="https://app.sandbox.midtrans.com/snap/snap.js"
+                data-client-key="{{ config('services.midtrans.client_key') }}"></script>
+        @endif
     </head>
     <body class="font-sans antialiased">
         <x-inertia::app />

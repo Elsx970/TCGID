@@ -17,20 +17,16 @@ class OrderController extends Controller
         $user = Auth::user();
         
         if ($user->is_admin) {
-            // Admin/Seller: view orders where they are the seller in order_items
-            $orders = Order::whereHas('items', function ($query) use ($user) {
-                $query->where('seller_id', $user->id);
-            })->with(['items' => function ($query) use ($user) {
-                // Only load items belonging to this seller
-                $query->where('seller_id', $user->id)->with('card');
-            }, 'user'])->latest()->get();
+            // Admin: view ALL orders
+            $orders = Order::with(['items.card', 'user'])
+                ->latest()
+                ->get();
 
-            // Calculate stats based on items
             $stats = [
-                'pending' => OrderItem::where('seller_id', $user->id)->whereHas('order', fn($q) => $q->where('status', 'pending'))->count(),
-                'processing' => OrderItem::where('seller_id', $user->id)->whereHas('order', fn($q) => $q->where('status', 'processing'))->count(),
-                'shipped' => OrderItem::where('seller_id', $user->id)->whereHas('order', fn($q) => $q->where('status', 'shipped'))->count(),
-                'completed' => OrderItem::where('seller_id', $user->id)->whereHas('order', fn($q) => $q->where('status', 'completed'))->count(),
+                'pending' => Order::where('status', 'pending')->count(),
+                'processing' => Order::where('status', 'processing')->count(),
+                'shipped' => Order::where('status', 'shipped')->count(),
+                'completed' => Order::where('status', 'completed')->count(),
             ];
         } else {
             // Buyer: view their own purchases
@@ -47,10 +43,32 @@ class OrderController extends Controller
             ];
         }
 
-        return Inertia::render('Orders', [
+        return Inertia::render('orders', [
             'orders' => $orders,
             'stats' => $stats
         ]);
+    }
+
+    public function updateStatus(Request $request, $id)
+    {
+        $request->validate([
+            'status' => 'required|in:pending,processing,shipped,completed,cancelled',
+            'tracking_notes' => 'nullable|string|max:500'
+        ]);
+
+        $user = Auth::user();
+        $order = Order::findOrFail($id);
+
+        if (!$user->is_admin) {
+            abort(403, 'Unauthorized action.');
+        }
+
+        $order->update([
+            'status' => $request->status,
+            'tracking_notes' => $request->tracking_notes
+        ]);
+
+        return back()->with('success', 'Status pesanan diperbarui');
     }
 
     public function store(Request $request)
@@ -95,6 +113,49 @@ class OrderController extends Controller
 
     public function analytics()
     {
-        return Inertia::render('Analytics');
+        $user = Auth::user();
+        
+        if (!$user->is_admin) {
+            // Buyers see market-wide simplified stats or their own spending
+            $totalSpending = Order::where('user_id', $user->id)->where('status', 'completed')->sum('total_price');
+            $activeOrders = Order::where('user_id', $user->id)->whereIn('status', ['pending', 'processing', 'shipped'])->count();
+            
+            return Inertia::render('analytics', [
+                'stats' => [
+                    'main_metric' => ['name' => 'Total Pengeluaran', 'value' => 'Rp ' . number_format($totalSpending, 0, ',', '.'), 'change' => 'Lifetime', 'icon' => 'payments', 'color' => 'text-green-400'],
+                    'secondary_metric' => ['name' => 'Pesanan Aktif', 'value' => $activeOrders . ' Transaksi', 'change' => 'On-going', 'icon' => 'shopping_cart', 'color' => 'text-[#00e5ff]'],
+                    'sentiment' => ['name' => 'Status Kolektor', 'value' => 'ELITE', 'change' => 'Verified Buyer', 'icon' => 'verified', 'color' => 'text-amber-400']
+                ]
+            ]);
+        }
+
+        // Sellers see their sales analytics
+        $totalRevenue = OrderItem::where('seller_id', $user->id)
+            ->whereHas('order', fn($q) => $q->where('status', 'completed'))
+            ->sum(DB::raw('price * quantity'));
+
+        $totalSales = OrderItem::where('seller_id', $user->id)
+            ->whereHas('order', fn($q) => $q->where('status', 'completed'))
+            ->count();
+
+        // Simple day-by-day sales for the chart (last 7 days)
+        $chartData = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $date = now()->subDays($i)->format('Y-m-d');
+            $sales = OrderItem::where('seller_id', $user->id)
+                ->whereDate('created_at', $date)
+                ->whereHas('order', fn($q) => $q->where('status', 'completed'))
+                ->count();
+            $chartData[] = $sales;
+        }
+
+        return Inertia::render('analytics', [
+            'stats' => [
+                'main_metric' => ['name' => 'Total Pendapatan', 'value' => 'Rp ' . number_format($totalRevenue, 0, ',', '.'), 'change' => '+100%', 'icon' => 'trending_up', 'color' => 'text-green-400'],
+                'secondary_metric' => ['name' => 'Item Terjual', 'value' => $totalSales . ' Kartu', 'change' => 'Lifetime', 'icon' => 'bar_chart', 'color' => 'text-[#00e5ff]'],
+                'sentiment' => ['name' => 'Seller Performance', 'value' => 'EXCELLENT', 'change' => 'Trust Level High', 'icon' => 'speed', 'color' => 'text-amber-400']
+            ],
+            'chartData' => $chartData
+        ]);
     }
 }

@@ -57,12 +57,24 @@ export default function TcgLayout({ children }: PropsWithChildren) {
                         <span className="material-symbols-outlined" style={{ fontVariationSettings: isActive('/orders') ? "'FILL' 1" : "" }}>shopping_cart</span>
                         Orders
                     </Link>
+                    <Link 
+                        href="/analytics" 
+                        className={`flex items-center gap-3 px-4 py-3 transition-all duration-300 font-['Inter'] text-sm font-medium tracking-wide rounded-lg ${
+                            isActive('/analytics') 
+                            ? 'bg-gradient-to-r from-[#00e5ff]/10 to-transparent text-[#00e5ff] border-r-2 border-[#00e5ff]' 
+                            : 'text-slate-500 hover:text-slate-200 hover:bg-white/5'
+                        }`}
+                    >
+                        <span className="material-symbols-outlined" style={{ fontVariationSettings: isActive('/analytics') ? "'FILL' 1" : "" }}>bar_chart</span>
+                        Analytics
+                    </Link>
                 </nav>
                 
                 <div className="px-6 mb-4">
-                    <button className="w-full py-4 bg-[#00e5ff] text-[#0c141b] rounded-xl font-black text-xs uppercase tracking-widest shadow-lg shadow-cyan-500/20 active:scale-95 transition-all">
+                    <Link href="/admin/inventory" className="w-full py-4 bg-[#00e5ff] text-[#0c141b] rounded-xl font-black text-xs uppercase tracking-widest shadow-lg shadow-cyan-500/20 active:scale-95 transition-all flex items-center justify-center gap-2">
+                        <span className="material-symbols-outlined text-sm">add</span>
                         Add New Card
-                    </button>
+                    </Link>
                 </div>
                 
                 <div className="px-4 border-t border-white/5 pt-4">
@@ -98,9 +110,9 @@ export default function TcgLayout({ children }: PropsWithChildren) {
                                 <span className="material-symbols-outlined text-xl">notifications</span>
                                 <span className="absolute top-0 right-0 w-2 h-2 bg-blue-500 rounded-full border-2 border-[#0c141b]"></span>
                             </button>
-                            <button className="text-slate-400 hover:text-[#00e5ff] transition-colors duration-300">
+                            <Link href="/account/address" className="text-slate-400 hover:text-[#00e5ff] transition-colors duration-300">
                                 <span className="material-symbols-outlined text-xl">settings</span>
-                            </button>
+                            </Link>
                         </div>
                         
                         {/* Admin Profile PopUp Trigger */}
@@ -128,14 +140,18 @@ export default function TcgLayout({ children }: PropsWithChildren) {
                                                 <span className="material-symbols-outlined text-xl font-light">dashboard</span>
                                                 Store Overview
                                             </Link>
-                                            <Link href="#" className="flex items-center gap-3 px-4 py-3 text-slate-400 font-bold text-sm hover:text-white hover:bg-white/5 rounded-xl transition-all">
+                                            <a href="/account/address" className="flex items-center gap-3 px-4 py-3 text-slate-400 font-bold text-sm hover:text-white hover:bg-white/5 rounded-xl transition-all">
                                                 <span className="material-symbols-outlined text-xl font-light">account_circle</span>
-                                                Admin Profile
+                                                Profil & Alamat
+                                            </a>
+                                            <Link href="/buyer/marketplace" className="flex items-center gap-3 px-4 py-3 text-[#00e5ff] font-bold text-sm hover:bg-[#00e5ff]/10 rounded-xl transition-all">
+                                                <span className="material-symbols-outlined text-xl font-light">storefront</span>
+                                                Buka Marketplace
                                             </Link>
-                                            <Link href="#" className="flex items-center gap-3 px-4 py-3 text-slate-400 font-bold text-sm hover:text-white hover:bg-white/5 rounded-xl transition-all">
+                                            <a href="/account/address" className="flex items-center gap-3 px-4 py-3 text-slate-400 font-bold text-sm hover:text-white hover:bg-white/5 rounded-xl transition-all">
                                                 <span className="material-symbols-outlined text-xl font-light">settings</span>
-                                                System Settings
-                                            </Link>
+                                                Pengaturan Akun
+                                            </a>
                                         </div>
 
                                         <div className="h-px bg-white/5 my-2 mx-2"></div>
@@ -166,17 +182,21 @@ export default function TcgLayout({ children }: PropsWithChildren) {
                     <span className="material-symbols-outlined" style={{ fontVariationSettings: isActive('/admin/dashboard') ? "'FILL' 1" : "" }}>dashboard</span>
                     <span className="text-[10px] font-bold">Home</span>
                 </Link>
+                <Link href="/buyer/marketplace" className="flex flex-col items-center gap-1 text-slate-500 hover:text-[#00e5ff]">
+                    <span className="material-symbols-outlined">storefront</span>
+                    <span className="text-[10px] font-bold">Market</span>
+                </Link>
                 <Link href="/admin/inventory" className={`flex flex-col items-center gap-1 ${isActive('/admin/inventory') ? 'text-[#00e5ff]' : 'text-slate-500'}`}>
                     <span className="material-symbols-outlined" style={{ fontVariationSettings: isActive('/admin/inventory') ? "'FILL' 1" : "" }}>database</span>
                     <span className="text-[10px] font-bold">Stock</span>
                 </Link>
                 <div className="relative -top-6">
-                    <button className="w-12 h-12 rounded-full bg-gradient-to-r from-[#c3f5ff] to-[#00e5ff] text-on-primary-container shadow-lg shadow-cyan-500/40 flex items-center justify-center">
+                    <Link href="/admin/inventory" className="w-12 h-12 rounded-full bg-gradient-to-r from-[#c3f5ff] to-[#00e5ff] text-on-primary-container shadow-lg shadow-cyan-500/40 flex items-center justify-center">
                         <span className="material-symbols-outlined">add</span>
-                    </button>
+                    </Link>
                 </div>
-                <Link href="/admin/orders" className={`flex flex-col items-center gap-1 ${isActive('/admin/orders') ? 'text-[#00e5ff]' : 'text-slate-500'}`}>
-                    <span className="material-symbols-outlined" style={{ fontVariationSettings: isActive('/admin/orders') ? "'FILL' 1" : "" }}>shopping_cart</span>
+                <Link href="/orders" className={`flex flex-col items-center gap-1 ${isActive('/orders') ? 'text-[#00e5ff]' : 'text-slate-500'}`}>
+                    <span className="material-symbols-outlined" style={{ fontVariationSettings: isActive('/orders') ? "'FILL' 1" : "" }}>shopping_cart</span>
                     <span className="text-[10px] font-bold">Orders</span>
                 </Link>
             </nav>

@@ -2,7 +2,7 @@ import React from 'react';
 import TcgLayout from '../layouts/tcg-layout';
 import { Head, Link, usePage } from '@inertiajs/react';
 
-export default function DashboardOverview({ cards, totalValue }: any) {
+export default function DashboardOverview({ cards, totalValue, activeOrdersCount }: any) {
     const cardCount = cards?.length ?? 0;
 
     return (
@@ -13,28 +13,28 @@ export default function DashboardOverview({ cards, totalValue }: any) {
             <div className="grid grid-cols-1 md:grid-cols-4 lg:grid-cols-12 gap-6 mb-8">
                 {/* Main Stat: Card Counts */}
                 <div className="lg:col-span-8 grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div className="bg-surface-container p-6 rounded-xl relative overflow-hidden group">
+                    <div className="bg-surface-container p-6 rounded-xl relative overflow-hidden group border border-white/5 shadow-xl">
                         <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:opacity-20 transition-opacity">
                             <span className="material-symbols-outlined text-6xl">database</span>
                         </div>
                         <p className="text-xs font-semibold text-slate-500 mb-2 uppercase tracking-widest">Total Kartu</p>
-                        <h3 className="text-2xl font-black text-on-surface">{cardCount}</h3>
+                        <h3 className="text-2xl font-black text-on-surface italic font-serif tracking-tighter">{cardCount} <span className="text-sm font-normal text-slate-500">Unit</span></h3>
                         <div className="flex items-center gap-2 mt-4">
                             <span className="text-[10px] px-2 py-0.5 bg-primary-container/10 text-primary-fixed-dim rounded-full font-bold">Inventori</span>
                         </div>
                     </div>
-                    <div className="bg-surface-container p-6 rounded-xl relative overflow-hidden group">
+                    <div className="bg-surface-container p-6 rounded-xl relative overflow-hidden group border border-white/5 shadow-xl">
                         <p className="text-xs font-semibold text-slate-500 mb-2 uppercase tracking-widest">Total Nilai Aset</p>
-                        <h3 className="text-2xl font-black text-on-surface">Rp {Number(totalValue ?? 0).toLocaleString('id-ID')}</h3>
+                        <h3 className="text-2xl font-black text-primary-fixed-dim italic font-serif tracking-tighter">Rp {Number(totalValue ?? 0).toLocaleString('id-ID')}</h3>
                         <div className="flex items-center gap-2 mt-4">
                             <span className="text-[10px] px-2 py-0.5 bg-primary-container/10 text-primary-fixed-dim rounded-full font-bold">Estimasi</span>
                         </div>
                     </div>
-                    <div className="bg-surface-container p-6 rounded-xl relative overflow-hidden group">
+                    <div className="bg-surface-container p-6 rounded-xl relative overflow-hidden group border border-white/5 shadow-xl border-l-4 border-amber-500/50">
                         <p className="text-xs font-semibold text-slate-500 mb-2 uppercase tracking-widest">Pesanan Aktif</p>
-                        <h3 className="text-2xl font-black text-on-surface">0</h3>
+                        <h3 className="text-2xl font-black text-amber-500 italic font-serif tracking-tighter">{activeOrdersCount ?? 0}</h3>
                         <div className="flex items-center gap-2 mt-4">
-                            <span className="text-[10px] text-slate-500">Belum ada pesanan</span>
+                            <Link href="/orders" className="text-[10px] text-amber-500 font-bold uppercase tracking-widest hover:underline">Kelola Pesanan &rarr;</Link>
                         </div>
                     </div>
                 </div>
@@ -48,7 +48,7 @@ export default function DashboardOverview({ cards, totalValue }: any) {
                                 <span className="material-symbols-outlined text-sm">add</span>
                                 Tambah Kartu Baru
                             </Link>
-                            <Link href="/admin/orders" className="w-full py-3 px-4 bg-surface-container-highest text-on-surface font-semibold rounded-xl flex items-center gap-3 hover:bg-white/10 transition-all">
+                            <Link href="/orders" className="w-full py-3 px-4 bg-surface-container-highest text-on-surface font-semibold rounded-xl flex items-center gap-3 hover:bg-white/10 transition-all">
                                 <span className="material-symbols-outlined text-sm">shopping_cart</span>
                                 Kelola Pesanan
                             </Link>
@@ -71,7 +71,11 @@ export default function DashboardOverview({ cards, totalValue }: any) {
                                     <div key={card.id} className="flex items-center justify-between p-4 bg-surface-container rounded-xl hover:bg-surface-container-high transition-colors">
                                         <div className="flex items-center gap-4">
                                             <div className="w-12 h-16 bg-surface-container-highest rounded-lg flex items-center justify-center overflow-hidden">
-                                                <span className="material-symbols-outlined text-slate-600">style</span>
+                                                {card.image_url ? (
+                                                    <img src={card.image_url} alt={card.name} className="w-full h-full object-cover" />
+                                                ) : (
+                                                    <span className="material-symbols-outlined text-slate-600">style</span>
+                                                )}
                                             </div>
                                             <div>
                                                 <h4 className="font-bold text-on-surface">{card.name}</h4>

@@ -23,6 +23,11 @@ class User extends Authenticatable
         'email',
         'password',
         'is_admin',
+        'address',
+        'city',
+        'state',
+        'zip',
+        'country',
     ];
 
     /**

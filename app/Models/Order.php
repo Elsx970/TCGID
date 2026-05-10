@@ -10,6 +10,9 @@ class Order extends Model
         'user_id',
         'total_price',
         'status',
+        'shipping_address',
+        'tracking_notes',
+        'snap_token',
     ];
 
     public function items()

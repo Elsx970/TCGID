@@ -9,6 +9,7 @@ use App\Models\OrderItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 
 class CartController extends Controller
@@ -20,7 +21,7 @@ class CartController extends Controller
             ->latest()
             ->get();
 
-        return Inertia::render('Cart', [
+        return Inertia::render('cart', [
             'cartItems' => $cartItems
         ]);
     }
@@ -87,7 +88,12 @@ class CartController extends Controller
 
     public function checkout()
     {
-        $cartItems = CartItem::where('user_id', Auth::id())
+        $user = Auth::user();
+        if (!$user->address) {
+            return back()->with('error', 'Silakan isi alamat pengiriman Anda di Pengaturan Profil sebelum checkout.');
+        }
+
+        $cartItems = CartItem::where('user_id', $user->id)
             ->with('card')
             ->get();
 
@@ -98,17 +104,27 @@ class CartController extends Controller
         DB::beginTransaction();
         try {
             $totalPrice = 0;
+            $items = [];
             foreach ($cartItems as $item) {
                 if ($item->card->stock < $item->quantity) {
                     throw new \Exception('Stok kartu ' . $item->card->name . ' tidak mencukupi.');
                 }
-                $totalPrice += ($item->card->price * $item->quantity);
+                $itemPrice = (int)$item->card->price;
+                $totalPrice += ($itemPrice * $item->quantity);
+                
+                $items[] = [
+                    'id' => $item->card_id,
+                    'price' => $itemPrice,
+                    'quantity' => $item->quantity,
+                    'name' => substr($item->card->name, 0, 50),
+                ];
             }
 
             $order = Order::create([
-                'user_id' => Auth::id(),
+                'user_id' => $user->id,
                 'total_price' => $totalPrice,
                 'status' => 'pending',
+                'shipping_address' => $user->address,
             ]);
 
             foreach ($cartItems as $item) {
@@ -124,14 +140,43 @@ class CartController extends Controller
                 $item->card->decrement('stock', $item->quantity);
             }
 
+            // Midtrans Logic
+            \Midtrans\Config::$serverKey = config('services.midtrans.server_key');
+            \Midtrans\Config::$isProduction = config('services.midtrans.is_production');
+            \Midtrans\Config::$isSanitized = config('services.midtrans.is_sanitized');
+            \Midtrans\Config::$is3ds = config('services.midtrans.is_3ds');
+
+            $params = [
+                'transaction_details' => [
+                    'order_id' => 'TRX-' . $order->id . '-' . time(),
+                    'gross_amount' => (int)$totalPrice,
+                ],
+                'customer_details' => [
+                    'first_name' => $user->name,
+                    'email' => $user->email,
+                ],
+                'item_details' => $items,
+            ];
+
+            $snapToken = \Midtrans\Snap::getSnapToken($params);
+            $order->update(['snap_token' => $snapToken]);
+
             // Bersihkan keranjang
-            CartItem::where('user_id', Auth::id())->delete();
+            CartItem::where('user_id', $user->id)->delete();
 
             DB::commit();
 
-            return redirect()->route('orders')->with('success', 'Pesanan berhasil dibuat!');
+            return back()->with([
+                'success' => 'Pesanan berhasil dibuat!',
+                'snapToken' => $snapToken,
+                'orderId' => $order->id
+            ]);
         } catch (\Exception $e) {
             DB::rollBack();
+            Log::error('Checkout failed: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+                'user_id' => $user->id,
+            ]);
             return back()->with('error', $e->getMessage());
         }
     }

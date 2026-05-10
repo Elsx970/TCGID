@@ -41,6 +41,14 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $request->user(),
             ],
+            'flash' => [
+                'success' => session('success'),
+                'error' => session('error'),
+                'message' => session('message'),
+                'snapToken' => session('snapToken'),
+                'orderId' => session('orderId'),
+            ],
+            'google_maps_api_key' => config('services.google.maps_api_key'),
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];
     }

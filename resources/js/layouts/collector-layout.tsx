@@ -24,8 +24,8 @@ export default function CollectorLayout({ children }: PropsWithChildren) {
                     </div>
                     <div className="hidden md:flex items-center space-x-8">
                         <Link href="/buyer/marketplace" className={`text-sm font-bold uppercase tracking-widest transition-colors ${isActive('/buyer/marketplace') ? 'text-[#00e5ff]' : 'text-slate-400 hover:text-white'}`}>Marketplace</Link>
-                        <Link href="#" className="text-slate-400 text-sm font-bold uppercase tracking-widest hover:text-white transition-colors">Portofolio</Link>
-                        <Link href="#" className="text-slate-400 text-sm font-bold uppercase tracking-widest hover:text-white transition-colors">Komunitas</Link>
+                        <Link href="/buyer/dashboard" className={`text-sm font-bold uppercase tracking-widest transition-colors ${isActive('/buyer/dashboard') ? 'text-[#00e5ff]' : 'text-slate-400 hover:text-white'}`}>Portofolio</Link>
+                        <Link href="/buyer/marketplace" className={`text-sm font-bold uppercase tracking-widest transition-colors ${isActive('/buyer/marketplace') && !url.includes('/product/') ? 'text-[#00e5ff]' : 'text-slate-400 hover:text-white'}`}>Komunitas</Link>
                     </div>
                     <div className="flex items-center space-x-4">
                         <button className="p-2 text-slate-400 hover:text-white hover:bg-white/5 transition-all rounded-full">
@@ -86,10 +86,10 @@ export default function CollectorLayout({ children }: PropsWithChildren) {
                                                 <span className="material-symbols-outlined text-xl">receipt_long</span>
                                                 Order History
                                             </Link>
-                                            <Link href="#" className="flex items-center gap-3 px-4 py-3 text-slate-400 font-bold text-sm hover:text-white hover:bg-white/5 rounded-xl transition-all">
+                                            <a href="/account/address" className="flex items-center gap-3 px-4 py-3 text-slate-400 font-bold text-sm hover:text-white hover:bg-white/5 rounded-xl transition-all">
                                                 <span className="material-symbols-outlined text-xl">settings</span>
                                                 Account Settings
-                                            </Link>
+                                            </a>
                                         </div>
 
                                         <div className="h-px bg-white/5 my-2"></div>
@@ -166,6 +166,18 @@ export default function CollectorLayout({ children }: PropsWithChildren) {
                                 <span className="material-symbols-outlined" style={{ fontVariationSettings: isActive('/orders') ? "'FILL' 1" : "" }}>package_2</span>
                                 <span className="font-semibold text-sm">Orders</span>
                             </Link>
+
+                            <Link 
+                                href="/account/address" 
+                                className={`px-6 py-3 transition-all duration-300 flex items-center gap-3 ${
+                                    isActive('/account/address') 
+                                    ? 'bg-gradient-to-r from-[#00e5ff]/20 to-transparent text-[#00e5ff] border-l-4 border-[#00e5ff]' 
+                                    : 'text-slate-500 hover:text-slate-200 hover:bg-white/5'
+                                }`}
+                            >
+                                <span className="material-symbols-outlined" style={{ fontVariationSettings: isActive('/account/address') ? "'FILL' 1" : "" }}>settings</span>
+                                <span className="font-semibold text-sm">Settings</span>
+                            </Link>
                         </>
                     )}
 
@@ -190,7 +202,7 @@ export default function CollectorLayout({ children }: PropsWithChildren) {
                 
                 <div className="mt-auto p-4 flex flex-col gap-2">
                     <div className="h-px bg-white/10 my-2"></div>
-                    <Link href="#" className="text-slate-500 px-6 py-3 hover:text-slate-200 hover:bg-white/5 transition-all flex items-center gap-3">
+                    <Link href="/account/address" className="text-slate-500 px-6 py-3 hover:text-slate-200 hover:bg-white/5 transition-all flex items-center gap-3">
                         <span className="material-symbols-outlined">help_outline</span>
                         <span className="font-semibold text-sm">Support</span>
                     </Link>
@@ -232,8 +244,8 @@ export default function CollectorLayout({ children }: PropsWithChildren) {
                         <span className="text-[10px] font-bold">Seller</span>
                     </Link>
                 ) : user ? (
-                    <Link href="#" className="flex flex-col items-center gap-1 text-slate-500 opacity-50">
-                        <span className="material-symbols-outlined">account_circle</span>
+                    <Link href="/account/address" className={`flex flex-col items-center gap-1 ${isActive('/account/address') ? 'text-[#00e5ff]' : 'text-slate-500'}`}>
+                        <span className="material-symbols-outlined" style={{ fontVariationSettings: isActive('/account/address') ? "'FILL' 1" : "" }}>account_circle</span>
                         <span className="text-[10px] font-bold">Profile</span>
                     </Link>
                 ) : (

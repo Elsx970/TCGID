@@ -1,37 +1,98 @@
-import React from 'react';
-import { Head, Link } from '@inertiajs/react';
+import React, { useState, useEffect } from 'react';
+import { Head, Link, router } from '@inertiajs/react';
 import CollectorLayout from '../../layouts/collector-layout';
 
-export default function Marketplace({ cards }: any) {
+export default function Marketplace({ cards, filters }: any) {
+    const cardData = cards?.data ?? cards ?? [];
+    const pagination = cards?.links ? cards : null;
+
+    const [search, setSearch] = useState(typeof filters?.search === 'string' ? filters.search : '');
+    const [game, setGame] = useState(typeof filters?.game === 'string' ? filters.game : 'All');
+    const [sort, setSort] = useState(typeof filters?.sort === 'string' ? filters.sort : 'latest');
+
+    // Debounced search logic untuk Real-time search otomatis
+    useEffect(() => {
+        const timeout = setTimeout(() => {
+            if (search !== (filters?.search || '') || game !== (filters?.game || 'All') || sort !== (filters?.sort || 'latest')) {
+                router.get('/buyer/marketplace', { search, game, sort }, {
+                    preserveState: true,
+                    replace: true,
+                    preserveScroll: true
+                });
+            }
+        }, 300);
+        return () => clearTimeout(timeout);
+    }, [search, game, sort]);
+
     return (
         <CollectorLayout>
             <Head title="Marketplace - TCG ID" />
             
-            {/* Header Section */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 pb-8 border-b border-white/5">
-                <div>
+            {/* Header Section dengan Search & Filter */}
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12 pb-8 border-b border-white/5">
+                <div className="lg:max-w-2xl">
                     <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 mb-4">
                         <span className="material-symbols-outlined text-amber-500 text-xs">storefront</span>
                         <span className="text-[10px] font-bold uppercase tracking-widest text-amber-500">Katalog Global</span>
                     </div>
-                    <h1 className="text-4xl md:text-5xl font-black tracking-tighter text-white mb-2 uppercase font-serif italic">Pasar Penjualan.</h1>
-                    <p className="text-slate-400 text-lg">Eksplorasi dan buru kartu langka impian Anda dari kotak kolektor lain.</p>
+                    <h1 className="text-4xl md:text-5xl font-black tracking-tighter text-white mb-6 uppercase font-serif italic">Pasar Penjualan.</h1>
+                    
+                    {/* Search Bar Premium */}
+                    <div className="relative group">
+                        <div className="absolute inset-y-0 left-0 flex items-center pl-4 pointer-events-none">
+                            <span className="material-symbols-outlined text-slate-400 group-focus-within:text-amber-500 transition-colors">search</span>
+                        </div>
+                        <input 
+                            type="text" 
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                            placeholder="Cari nama kartu, karakter, atau set id..." 
+                            className="bg-[#0a0d13] border border-white/10 text-white text-sm rounded-2xl block w-full pl-12 p-4 focus:ring-amber-500 focus:border-amber-500 transition-all font-medium placeholder-slate-500 shadow-inner"
+                        />
+                        {search && (
+                            <button onClick={() => setSearch('')} className="absolute inset-y-0 right-0 flex items-center pr-4 text-slate-500 hover:text-white transition-colors">
+                                <span className="material-symbols-outlined text-sm">close</span>
+                            </button>
+                        )}
+                    </div>
                 </div>
-                <div className="flex gap-4">
-                    <button className="h-12 px-6 rounded-full border border-white/10 text-slate-300 font-bold hover:bg-white/5 transition-all flex items-center gap-2 uppercase text-xs tracking-widest">
-                        <span className="material-symbols-outlined text-sm">filter_list</span>
-                        Filter
-                    </button>
-                    <button className="h-12 px-6 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-black font-black shadow-lg shadow-orange-500/20 hover:scale-105 transition-all flex items-center gap-2 uppercase text-xs tracking-widest">
-                        <span className="material-symbols-outlined text-sm">sort</span>
-                        Terbaru
-                    </button>
+                
+                <div className="flex flex-col sm:flex-row gap-4 lg:shrink-0">
+                    <div className="relative">
+                        <select 
+                            value={game}
+                            onChange={(e) => setGame(e.target.value)}
+                            className="appearance-none h-14 pl-6 pr-12 rounded-xl bg-white/[0.02] border border-white/10 text-slate-300 font-bold hover:bg-white/5 transition-all text-sm tracking-wide focus:ring-amber-500 focus:border-amber-500 outline-none w-full cursor-pointer"
+                        >
+                            <option value="All" className="bg-slate-900">Semua Game</option>
+                            <option value="Pokémon TCG" className="bg-slate-900">Pokémon TCG</option>
+                            <option value="Yu-Gi-Oh!" className="bg-slate-900">Yu-Gi-Oh!</option>
+                            <option value="Magic: The Gathering" className="bg-slate-900">Magic: The Gathering</option>
+                            <option value="One Piece TCG" className="bg-slate-900">One Piece TCG</option>
+                            <option value="Digimon TCG" className="bg-slate-900">Digimon TCG</option>
+                        </select>
+                        <span className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none">arrow_drop_down</span>
+                    </div>
+
+                    <div className="relative">
+                        <select 
+                            value={sort}
+                            onChange={(e) => setSort(e.target.value)}
+                            className="appearance-none h-14 pl-12 pr-12 rounded-xl bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/20 text-amber-500 font-black shadow-lg hover:shadow-orange-500/10 transition-all text-sm tracking-wider uppercase focus:ring-amber-500 focus:border-amber-500 outline-none w-full cursor-pointer"
+                        >
+                            <option value="latest" className="bg-slate-900 text-white">Terbaru Digelar</option>
+                            <option value="highest" className="bg-slate-900 text-white">Harga Termahal</option>
+                            <option value="lowest" className="bg-slate-900 text-white">Harga Termurah</option>
+                        </select>
+                        <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-amber-500 pointer-events-none text-sm">sort</span>
+                        <span className="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-amber-500 pointer-events-none">arrow_drop_down</span>
+                    </div>
                 </div>
             </div>
 
             {/* Content Display: Cards Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-                {cards && cards.length > 0 ? cards.map((card: any) => (
+                {cardData && cardData.length > 0 ? cardData.map((card: any) => (
                     <Link 
                         key={card.id} 
                         href={`/buyer/product/${card.id}`}
@@ -100,14 +161,35 @@ export default function Marketplace({ cards }: any) {
             </div>
 
             {/* Pagination Premium */}
-            {cards && cards.length > 0 && (
+            {pagination && pagination.last_page > 1 && (
                 <div className="mt-16 flex justify-center">
                     <div className="flex gap-2 bg-white/[0.02] p-2 rounded-full border border-white/5">
-                        <button className="px-5 py-2 rounded-full text-slate-400 hover:bg-white/5 hover:text-white transition-colors text-sm font-bold uppercase tracking-widest">Prev</button>
-                        <button className="w-10 h-10 rounded-full bg-gradient-to-r from-amber-400 to-orange-500 text-black font-black flex items-center justify-center shadow-[0_0_15px_rgba(245,158,11,0.3)]">1</button>
-                        <button className="w-10 h-10 rounded-full text-slate-400 hover:bg-white/5 hover:text-white transition-colors font-bold">2</button>
-                        <button className="w-10 h-10 rounded-full text-slate-400 hover:bg-white/5 hover:text-white transition-colors font-bold">3</button>
-                        <button className="px-5 py-2 rounded-full text-slate-400 hover:bg-white/5 hover:text-white transition-colors text-sm font-bold uppercase tracking-widest">Next</button>
+                        {/* Prev Button */}
+                        <button 
+                            onClick={() => pagination.prev_page_url && router.get(pagination.prev_page_url, {}, { preserveState: true, preserveScroll: true })}
+                            disabled={!pagination.prev_page_url}
+                            className={`px-5 py-2 rounded-full text-sm font-bold uppercase tracking-widest transition-colors ${pagination.prev_page_url ? 'text-slate-400 hover:bg-white/5 hover:text-white cursor-pointer' : 'text-slate-700 cursor-not-allowed'}`}
+                        >Prev</button>
+                        
+                        {/* Page Numbers */}
+                        {Array.from({ length: pagination.last_page }, (_, i) => i + 1).map((page) => (
+                            <button 
+                                key={page}
+                                onClick={() => router.get(`/buyer/marketplace?page=${page}`, { search, game, sort }, { preserveState: true, preserveScroll: true })}
+                                className={`w-10 h-10 rounded-full font-black flex items-center justify-center transition-all ${
+                                    page === pagination.current_page 
+                                    ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-black shadow-[0_0_15px_rgba(245,158,11,0.3)]' 
+                                    : 'text-slate-400 hover:bg-white/5 hover:text-white'
+                                }`}
+                            >{page}</button>
+                        ))}
+                        
+                        {/* Next Button */}
+                        <button 
+                            onClick={() => pagination.next_page_url && router.get(pagination.next_page_url, {}, { preserveState: true, preserveScroll: true })}
+                            disabled={!pagination.next_page_url}
+                            className={`px-5 py-2 rounded-full text-sm font-bold uppercase tracking-widest transition-colors ${pagination.next_page_url ? 'text-slate-400 hover:bg-white/5 hover:text-white cursor-pointer' : 'text-slate-700 cursor-not-allowed'}`}
+                        >Next</button>
                     </div>
                 </div>
             )}
